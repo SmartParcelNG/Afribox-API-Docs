@@ -19,7 +19,7 @@ voir [Limits, versions & changelog](/docs/limits-and-versions).
   chaque entrée de changelog ci-dessous**, et chaque version est archivée de façon immuable à
   `…/openapi-<version>.json` tandis que `…/openapi.json` est toujours la version courante —
   comparez deux relevés ou épinglez-en un. **La version faisant foi est le `info.version` de
-  `…/openapi.json`** (actuellement **2.1.25**) ; les autres fichiers `openapi-<version>.json`
+  `…/openapi.json`** (actuellement **2.1.26**) ; les autres fichiers `openapi-<version>.json`
   sont d'anciennes versions, pas des alternatives, et tout numéro plus ancien cité dans un guide
   n'est qu'un exemple.
 - Les changements **additifs** (nouveaux points, nouveaux champs facultatifs) peuvent sortir à
@@ -54,6 +54,11 @@ voir [Limits, versions & changelog](/docs/limits-and-versions).
 
 Chaque entrée porte la date de livraison du travail ; le nombre entre crochets est la version du contrat produite (`info.version`), qui est la version faisant foi.
 
+### 2026-12-02 (2.1.26)
+
+- **`parceldetailid` est unique et n'est jamais réutilisé.** Le contrat indique désormais que l'identifiant de détail du colis n'est jamais attribué à deux colis et n'est jamais réutilisé. Les cycles de porte doivent être enregistrés avec le `parceldetailid` et l'opération (dépôt ou retrait).
+- **Le rejeu porte sur l'opération en cours.** Sur un `00` rejoué de dépôt ou de retrait, n'ouvrez la porte que si celle de ce colis **pour l'opération en cours (dépôt ou retrait)** n'a pas été vue ouverte puis fermée ; une fois vue ouverte et fermée, ne la rouvrez pas. Une réservation appless compte comme l'opération de dépôt. Cela précise la règle 2.1.25 : un cycle de dépôt n'est pas utilisé pour un rejeu de retrait, et inversement.
+
 ### 2026-11-26 (2.1.25)
 
 - **Codes d'ouverture byte-exacts.** `unlockcode` doit faire exactement 4 caractères tel que reçu, sinon `05 INVALID_FIELD` ; il est ensuite comparé byte-exact, sensible à la casse, sans trim ni correspondance partielle ; sinon `07`. Les codes générés sont en majuscules et chiffres ; les minuscules ne sont pas générées. Résultat du test : contrôles API et extrait des journaux de la plateforme (`replayed`, longueur du code, type d'instantané et délais) réussis le 2026-11-26 ; le contrôle d'hygiène de `ErrorLog.txt` est en attente.
@@ -84,6 +89,8 @@ Chaque entrée porte la date de livraison du travail ; le nombre entre crochets 
 | 2026-11-28 | prochaine (correctif console) | C1 création d'utilisateur | déployé |
 | 2026-11-28 | prochaine (correctif console) | C2 journal d'erreurs | déployé |
 | 2026-11-28 | prochaine (correctif console) | C3 rôles | déployé |
+| 2026-12-02 | 2.1.26 | Unicité de ParcelDetailID | déployé |
+| 2026-12-02 | 2.1.26 | S5 formulation du rejeu par opération | déployé |
 | à venir | suivant | P9b conception et coût | design |
 | à venir | suivant | P1–P3 modèle photo | approuvé avec conditions ; conditions remplies ; mise en œuvre à venir |
 | après W4 | suivant | P2 extension du retrait | décision |

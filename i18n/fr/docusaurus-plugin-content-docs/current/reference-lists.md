@@ -25,6 +25,13 @@ les points d'accès `/core/*/list/` ; les valeurs ci-dessous sont les ensembles 
 `parcelstatus` sur les réponses de colis n'est jamais vide : si un libellé manquait, il
 retombe sur l'identifiant (`"Status 7"`).
 
+## Identifiants de colis — `parceldetailid`
+
+`parceldetailid` est l'identifiant unique de détail d'un colis. La plateforme utilise une clé
+primaire d'identité : la valeur n'est jamais attribuée à deux colis et n'est jamais réutilisée.
+Lorsque le casier enregistre un cycle de porte, il doit enregistrer le `parceldetailid` et
+l'opération (dépôt ou retrait). Une réservation appless compte comme l'opération de dépôt.
+
 ## Statut de casier — `/core/lockerstatuses/list/`
 
 | `lockerstatusid` | `lockerstatus` | Signification |

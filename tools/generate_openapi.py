@@ -403,7 +403,11 @@ def apply_i18n(spec, fr):
             schema["description"] = t["description"]
         for pname, pv in (t.get("properties") or {}).items():
             if pv and "properties" in schema and pname in schema["properties"]:
-                schema["properties"][pname]["description"] = pv
+                if isinstance(pv, dict):
+                    if pv.get("description"):
+                        schema["properties"][pname]["description"] = pv["description"]
+                elif isinstance(pv, str):
+                    schema["properties"][pname]["description"] = pv
     return out
 
 

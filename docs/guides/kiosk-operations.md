@@ -52,9 +52,10 @@ Sequence:
    The API now returns `00` with `statusmessage = "Already dropped"`, `replayed = "True"`
    and the parcel payload returned by the first successful call. It does not create a
    second drop or resend notifications. **On this replayed `00`, open the door only if this
-   parcel's door was not seen open and then closed.** Once the door has been seen open and
-   closed, a repeated code must not reopen it. Use a read timeout of at least **30 seconds**
-   for drop and collect; 5 seconds is too short.
+   parcel's door for the drop-off operation was not seen open and then closed.** Once the
+   door has been seen open and closed, a repeated code must not reopen it. A walk-in
+   reservation counts as the drop-off operation. Use a read timeout of at least
+   **30 seconds** for drop and collect; 5 seconds is too short.
 5. If the door still does not open, keep the parcel reserved for maintenance and
    raise an alert. Do not issue or accept a new drop code for that parcel.
 
@@ -79,7 +80,7 @@ Door-open timeout and “door left open” handling are **locker responsibilitie
 API has no door sensor. The locker must close the door after its configured timeout
 and report the fault locally. The locker should only retry a code while its own
 door-fault handling is still in progress; once the door has been seen open and
-closed, a repeated code must not reopen it.
+closed for that operation, a repeated code must not reopen it.
 
 **Walk-in (appless) reservations.** `/kiosk/parcel/appless/reserve/` records the parcel as
 already dropped (status 2). Open the compartment on the reservation `00`. The response returns
@@ -107,6 +108,13 @@ setup. It is not active by default.
   rule above.
 - Winnsen W11 covers whether the operator can read the locker log remotely.
 
+## Parcel identifiers and door cycles
+
+`parceldetailid` is unique: it is never given to two parcels and is never reused. Record
+each door cycle against the `parceldetailid` **and** the operation (drop-off or collection).
+On a replayed `00`, look only at cycles for the same operation; a walk-in reservation
+counts as the drop-off operation.
+
 ## Collect: `/kiosk/parcel/collect/`
 
 The request carries `boxid` and the 4-character collect code. Codes are compared exactly
@@ -117,7 +125,8 @@ and are **case-sensitive**.
 3. Open the door after `00`.
 4. A retry with the same code within the replay window returns `00` with
    `statusmessage = "Already collected"` and the existing parcel payload. **On this replayed
-   `00`, open the door only if this parcel's door was not seen open and then closed.**
+   `00`, open the door only if this parcel's door for the collection operation was not seen
+   open and then closed.**
 5. After the window, the same code returns `07 NOT_FOUND` and must not reopen the
    door.
 6. If the door does not open, follow the same maintenance/retry rule as drop.

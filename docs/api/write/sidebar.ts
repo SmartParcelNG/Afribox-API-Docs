@@ -74,6 +74,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api/write/post-customer-logout",
+          label: "Customer logout",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "api/write/post-customer-otp-resend",
           label: "Otp Resend",
           className: "api-method post",

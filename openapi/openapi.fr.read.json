@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Afribox API",
-    "version": "2.1.25",
-    "description": "API du backend Afribox (SmartParcel). Tous les points d'accès acceptent du JSON en POST (sauf indication contraire). L'authentification se fait via un `apikey` dans le corps de la requête : une clé d'application, une clé publique d'entreprise ou une clé secrète d'entreprise. Le statut HTTP est toujours 200 ; le résultat est indiqué dans le corps via `statuscode` (`00` = succès) et `statusmessage`."
+    "version": "2.1.26",
+    "description": "API du backend Afribox (SmartParcel). Tous les points d'accès acceptent du JSON en POST (sauf indication contraire). L'authentification se fait via un `apikey` dans le corps de la requête : une clé d'application, une clé publique d'entreprise ou une clé secrète d'entreprise. Le statut HTTP est toujours 200 ; le résultat est indiqué dans le corps via `statuscode` (`00` = succès) et `statusmessage`. `parceldetailid` est l'identifiant unique de détail du colis : il n'est jamais attribué à deux colis et n'est jamais réutilisé."
   },
   "servers": [
     {
@@ -4735,9 +4735,7 @@
           },
           "replayed": {
             "type": "string",
-            "description": {
-              "description": "True lorsqu'il s'agit d'un rejeu d'un dépôt réussi dans la fenêtre de 5 minutes. Sur ce `00` rejoué, n'ouvrez la porte que si celle de ce colis n'a pas été vue ouverte puis fermée ; une fois vue ouverte et fermée, ne la rouvrez pas. Après la fenêtre, l'appel renvoie `07`."
-            }
+            "description": "True lorsqu'il s'agit d'un rejeu d'un dépôt réussi dans la fenêtre de 5 minutes. Sur ce `00` rejoué, n'ouvrez la porte que si celle de ce colis pour l'opération en cours (dépôt ou retrait) n'a pas été vue ouverte puis fermée ; une fois vue ouverte et fermée, ne la rouvrez pas. Après la fenêtre, l'appel renvoie `07`."
           },
           "errorcode": {
             "type": "string",
@@ -4764,7 +4762,8 @@
             "type": "string"
           },
           "parceldetailid": {
-            "type": "string"
+            "type": "string",
+            "description": "Identifiant unique de détail du colis. Il n'est jamais attribué à deux colis et n'est jamais réutilisé."
           },
           "datecreated": {
             "type": "string",
@@ -4910,9 +4909,7 @@
           },
           "replayed": {
             "type": "string",
-            "description": {
-              "description": "True lorsqu'il s'agit d'un rejeu d'un retrait réussi dans la fenêtre de 5 minutes. Le retrait est déjà enregistré ; ne le traitez pas comme un nouveau retrait. Sur ce `00` rejoué, n'ouvrez la porte que si celle de ce colis n'a pas été vue ouverte puis fermée ; une fois vue ouverte et fermée, ne la rouvrez pas."
-            }
+            "description": "True lorsqu'il s'agit d'un rejeu d'un retrait réussi dans la fenêtre de 5 minutes. Le retrait est déjà enregistré ; ne le traitez pas comme un nouveau retrait. Sur ce `00` rejoué, n'ouvrez la porte que si celle de ce colis pour l'opération en cours (dépôt ou retrait) n'a pas été vue ouverte puis fermée ; une fois vue ouverte et fermée, ne la rouvrez pas."
           },
           "errorcode": {
             "type": "string",
@@ -4939,7 +4936,8 @@
             "type": "string"
           },
           "parceldetailid": {
-            "type": "string"
+            "type": "string",
+            "description": "Identifiant unique de détail du colis. Il n'est jamais attribué à deux colis et n'est jamais réutilisé."
           },
           "datecreated": {
             "type": "string",
@@ -5197,7 +5195,8 @@
             "type": "string"
           },
           "parceldetailid": {
-            "type": "string"
+            "type": "string",
+            "description": "Identifiant unique de détail du colis. Il n'est jamais attribué à deux colis et n'est jamais réutilisé."
           },
           "datecreated": {
             "type": "string",
@@ -9968,6 +9967,14 @@
           },
           "boxaddress": {
             "type": "string"
+          },
+          "boxonline": {
+            "type": "string",
+            "enum": [
+              "True",
+              "False"
+            ],
+            "description": "Boolean serialized by the server as the string \"True\" or \"False\"."
           }
         }
       },

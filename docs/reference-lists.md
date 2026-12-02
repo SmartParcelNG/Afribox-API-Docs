@@ -25,6 +25,13 @@ Every closed vocabulary in the API, with its list endpoint. The labels are serve
 `parcelstatus` on parcel responses is never empty: if a label were ever missing it falls back
 to the id (`"Status 7"`).
 
+## Parcel identifiers — `parceldetailid`
+
+`parceldetailid` is the unique detail identifier of a parcel. The platform uses an identity
+primary key: the value is never assigned to two parcels and is never reused. When the locker
+records a door cycle, it must record the `parceldetailid` and the operation (drop-off or
+collection). A walk-in reservation counts as the drop-off operation.
+
 ## Locker status — `/core/lockerstatuses/list/`
 
 | `lockerstatusid` | `lockerstatus` | Meaning |

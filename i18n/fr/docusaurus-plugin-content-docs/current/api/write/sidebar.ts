@@ -74,6 +74,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "fr/docusaurus-plugin-content-docs/current/api/write/post-customer-logout",
+          label: "Customer logout",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/write/post-customer-otp-resend",
           label: "Renvoyer l'OTP",
           className: "api-method post",
@@ -145,7 +151,7 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/write/post-business-forgotpassword",
-          label: "Start a business password reset (emailed code)",
+          label: "Démarrer la réinitialisation du mot de passe entreprise (code par e-mail)",
           className: "api-method post",
         },
         {
@@ -169,7 +175,7 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/write/post-business-parcels-create-bulk",
-          label: "Create up to 100 business parcels in one call",
+          label: "Créer jusqu'à 100 colis d'entreprise en un appel",
           className: "api-method post",
         },
         {
@@ -187,7 +193,7 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/write/post-business-resetpassword",
-          label: "Change or reset a business password",
+          label: "Changer ou réinitialiser un mot de passe entreprise",
           className: "api-method post",
         },
         {

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Afribox API",
-    "version": "2.1.25",
-    "description": "Afribox backend API (SmartParcel). All endpoints accept JSON over POST (unless noted). Authentication is via an `apikey` in the request body: an Application API key, a Business public key, a Business secret key, or (for `/admin/`) a dedicated admin key. Customer read endpoints also accept a `sessiontoken` returned by `/customer/login/`. The HTTP status is 200 (JSON responses are served as `application/json`); the outcome is reported in the body via `statuscode` (`00` = success) and `statusmessage`. A valid request with no results returns `00` with an empty array. Dates are served as `M/d/yyyy h:mm:ss AM/PM` with no timezone (the server is UTC+1); boolean fields are the strings `\"True\"`/`\"False\"`."
+    "version": "2.1.26",
+    "description": "Afribox backend API (SmartParcel). All endpoints accept JSON over POST (unless noted). Authentication is via an `apikey` in the request body: an Application API key, a Business public key, a Business secret key, or (for `/admin/`) a dedicated admin key. Customer read endpoints also accept a `sessiontoken` returned by `/customer/login/`. The HTTP status is 200 (JSON responses are served as `application/json`); the outcome is reported in the body via `statuscode` (`00` = success) and `statusmessage`. A valid request with no results returns `00` with an empty array. Dates are served as `M/d/yyyy h:mm:ss AM/PM` with no timezone (the server is UTC+1); boolean fields are the strings `\"True\"`/`\"False\"`. `parceldetailid` is the parcel's unique detail identifier: it is never assigned to two parcels and is never reused."
   },
   "servers": [
     {
@@ -4735,7 +4735,7 @@
           },
           "replayed": {
             "type": "string",
-            "description": "True when this is a replay of an earlier successful drop inside the 5-minute replay window. On this replayed 00, open the door only if this parcel's door was not seen open and then closed; once seen open and closed, do not reopen. After the window the call returns 07."
+            "description": "True when this is a replay of an earlier successful drop inside the 5-minute replay window. On this replayed 00, open the door only if this parcel's door for the operation in progress (drop-off or collection) was not seen open and then closed; once seen open and closed, do not reopen. After the window the call returns 07."
           },
           "errorcode": {
             "type": "string",
@@ -4762,7 +4762,8 @@
             "type": "string"
           },
           "parceldetailid": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique parcel detail identifier. It is never assigned to two parcels and is never reused."
           },
           "datecreated": {
             "type": "string",
@@ -4908,7 +4909,7 @@
           },
           "replayed": {
             "type": "string",
-            "description": "True when this is a replay of an earlier successful collection inside the 5-minute replay window. The collection is already recorded; do not treat it as a new collection. On this replayed 00, open the door only if this parcel's door was not seen open and then closed; once seen open and closed, do not reopen."
+            "description": "True when this is a replay of an earlier successful collection inside the 5-minute replay window. The collection is already recorded; do not treat it as a new collection. On this replayed 00, open the door only if this parcel's door for the operation in progress (drop-off or collection) was not seen open and then closed; once seen open and closed, do not reopen."
           },
           "errorcode": {
             "type": "string",
@@ -4935,7 +4936,8 @@
             "type": "string"
           },
           "parceldetailid": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique parcel detail identifier. It is never assigned to two parcels and is never reused."
           },
           "datecreated": {
             "type": "string",
@@ -5193,7 +5195,8 @@
             "type": "string"
           },
           "parceldetailid": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique parcel detail identifier. It is never assigned to two parcels and is never reused."
           },
           "datecreated": {
             "type": "string",
@@ -9964,6 +9967,14 @@
           },
           "boxaddress": {
             "type": "string"
+          },
+          "boxonline": {
+            "type": "string",
+            "enum": [
+              "True",
+              "False"
+            ],
+            "description": "Boolean serialized by the server as the string \"True\" or \"False\"."
           }
         }
       },

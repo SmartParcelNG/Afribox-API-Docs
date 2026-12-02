@@ -463,7 +463,7 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/read/post-business-users-list",
-          label: "Lister les utilisateurs du personnel de l'entreprise",
+          label: "Lister les utilisateurs et rôles du personnel de l'entreprise",
           className: "api-method post",
         },
       ],
@@ -539,7 +539,7 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/read/post-track",
-          label: "Track a parcel (public)",
+          label: "Suivre un colis (public)",
           className: "api-method post",
         },
       ],

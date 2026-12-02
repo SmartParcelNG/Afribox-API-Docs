@@ -13,7 +13,7 @@ sidebar_position: 4
   every changelog entry below**, and each release is archived immutably at
   `…/openapi-<version>.json` while `…/openapi.json` is always the current one — diff two
   readings or pin one. **The authoritative version is the `info.version` of `…/openapi.json`**
-  (currently **2.1.25**); the other `openapi-<version>.json` files are past releases, not
+  (currently **2.1.26**); the other `openapi-<version>.json` files are past releases, not
   alternatives, and any older number quoted in a guide is only an example.
 - **Additive** changes (new endpoints, new optional fields) may ship at any time with **no
   notice**; ignore fields you do not know.
@@ -54,6 +54,11 @@ Each entry is dated when the work shipped; the number in brackets is the contrac
 - **Kiosk guide covers the remaining walk-in and retry rules.** Optional `sendername`/`recipientname`, the 30-second drop/collect read timeout, opening on a repeated `00`, retrying the same payment reference after a refused reservation, and opening the `boxlockernumber` from the reservation reply.
 - The 20 November deployment was served while `info.version` still said **2.1.22**; the 2.1.23 contract was published on 23 November.
 
+### 2026-12-02 (2.1.26)
+
+- **`parceldetailid` is unique and is not reused.** The contract now states that the parcel detail identifier is never assigned to two parcels and is never reused. Door cycles must be recorded against the `parceldetailid` and the operation (drop-off or collection).
+- **Replay scope is the operation in progress.** On a replayed drop or collect `00`, open the door only if this parcel's door **for the operation in progress (drop-off or collection)** was not seen open and then closed; once seen open and closed, do not reopen. A walk-in reservation counts as the drop-off operation. This narrows the 2.1.25 rule: a drop-off cycle is not used for a collection replay, and vice versa.
+
 ### 2026-11-26 (2.1.25)
 
 - **Opening codes are byte-exact.** `unlockcode` must be exactly 4 characters as received, otherwise `05 INVALID_FIELD`. It is then compared byte-exactly, case-sensitively, with no trimming and no prefix/partial match; a code that does not match gets `07`. Generated codes use uppercase letters and digits; lowercase is not generated. The drop/collect, update, business drop/collect and code-uniqueness procs all use `VARBINARY` comparison. Regression result: API-level checks and the platform-log extract (`replayed`, code length, snapshot type and timing) passed on 2026-11-26; the `ErrorLog.txt` hygiene check is pending.
@@ -86,6 +91,8 @@ Each entry is dated when the work shipped; the number in brackets is the contrac
 | 2026-11-28 | next (console hotfix) | C1 staff-user creation | deployed |
 | 2026-11-28 | next (console hotfix) | C2 console error log | deployed |
 | 2026-11-28 | next (console hotfix) | C3 staff roles | deployed |
+| 2026-12-02 | 2.1.26 | ParcelDetailID uniqueness | deployed |
+| 2026-12-02 | 2.1.26 | S5 replay wording by operation | deployed |
 | pending | next | P9b retrieval design and cost | design |
 | pending | next | P1–P3 photo model | approved with conditions; conditions met; implementation next |
 | after W4 | next | P2 collection extension | decision |
