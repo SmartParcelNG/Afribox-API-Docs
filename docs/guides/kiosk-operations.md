@@ -115,6 +115,11 @@ each door cycle against the `parceldetailid` **and** the operation (drop-off or 
 On a replayed `00`, look only at cycles for the same operation; a walk-in reservation
 counts as the drop-off operation.
 
+**`replayed: "True"` is not a command to keep the door closed.** It only means the platform
+has already recorded the request. The locker must still use its local door-cycle record for
+the same `parceldetailid` and operation: if that operation's door was not seen open and then
+closed, open it; if it was seen open and closed, do not reopen it.
+
 ## Collect: `/kiosk/parcel/collect/`
 
 The request carries `boxid` and the 4-character collect code. Codes are compared exactly
