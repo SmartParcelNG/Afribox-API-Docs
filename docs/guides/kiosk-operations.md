@@ -136,6 +136,14 @@ and are **case-sensitive**.
    door.
 6. If the door does not open, follow the same maintenance/retry rule as drop.
 
+## Photo retention and deletion
+
+Proof snapshots are kept for **180 days**. A daily retention task deletes the
+database row and the stored image after that period. To request deletion of a
+specific photo before 180 days, send the parcel reference and snapshot ID to
+support; the platform deletes the row and file and records the request. There
+is no self-service deletion.
+
 ## Snapshot upload: `/kiosk/parcel/snapshot/`
 
 The locker uploads four proof photos per parcel: `dropoff` / `1`, `dropoff` / `2`,
