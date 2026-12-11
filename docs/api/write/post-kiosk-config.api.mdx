@@ -1,0 +1,69 @@
+---
+id: post-kiosk-config
+title: "Get the kiosk's box configuration"
+description: "Returns the configuration for the box bound to the calling application key: box identity, heartbeat and refresh intervals, payment channels, brand name and the per-box camera settings. The key must be **box-bound**; a network-scoped key returns `12`, and an invalid key returns `98`. The camera password is returned only to the bound kiosk. Camera settings are applied only when `cameraenabled` is `'True'`; it stays `'False'` until the camera is installed and configured for that box. Do not log the response because it can contain the camera password."
+sidebar_label: "Get the kiosk's box configuration"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api/write/afribox-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Get the kiosk's box configuration"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/kiosk/config/"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Returns the configuration for the box bound to the calling application key: box identity, heartbeat and refresh intervals, payment channels, brand name and the per-box camera settings. The key must be **box-bound**; a network-scoped key returns `12`, and an invalid key returns `98`. The camera password is returned only to the bound kiosk. Camera settings are applied only when `cameraenabled` is `"True"`; it stays `"False"` until the camera is installed and configured for that box. Do not log the response because it can contain the camera password.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"apikey":{"type":"string","description":"A box-bound kiosk application key. A network-scoped key returns `12`."}},"required":["apikey"],"description":"Kiosk configuration request. The application key must be bound to a box.","title":"KioskConfig"}}}}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  responses={{"200":{"description":"Result envelope (`statuscode`/`statusmessage`). `00` = success; a valid request with no results is `00` with an empty array (not `99`/`null`). Any other `statuscode` (e.g. `04`, `98`, `99`) indicates a failure.","content":{"application/json":{"schema":{"type":"object","properties":{"statuscode":{"type":"string","enum":["00","01","02","03","04","05","06","07","08","09","10","11","12","429","98","99"],"description":"Result code: 00 success; 01 no post data; 02 invalid post data (JSON parse error); 03 null post data; 04 missing required field; 05 invalid field value; 06 value not in the allowed set; 07 not found; 08 conflict; 09 business-rule refusal (not retryable unless `retryable` is `True`); 10 insufficient balance; 11 reserved; 12 forbidden (role not allowed); 429 rate limited (per-key quota); 98 authentication failed; 99 unexpected server error (retryable). See `errorcode` for a stable identifier and `retryable`."},"statusmessage":{"type":"string"},"errorcode":{"type":"string","description":"Stable, language-invariant error identifier (empty on success). Derived from `statuscode`: MISSING_FIELD, INVALID_FIELD, NOT_ALLOWED_VALUE, NOT_FOUND, CONFLICT, BUSINESS_RULE, INSUFFICIENT_BALANCE, RESERVED, AUTHENTICATION_FAILED, INTERNAL_ERROR; specific codes are used where meaningful (e.g. PAYMENT_ALREADY_USED, LOCKER_NOT_AVAILABLE, CREDIT_ADMIN_ONLY, INVALID_RESET_CODE, RATE_LIMITED)."},"errorfield":{"type":"string","description":"Request field implicated in the error, when applicable (empty otherwise)."},"retryable":{"type":"string","enum":["True","False"],"description":"Boolean serialized by the server as the string \"True\" or \"False\"."},"config":{"type":"object","properties":{"boxid":{"type":"string","description":"Numeric box id."},"boxcode":{"type":"string","description":"Box code, for example `BOX001`."},"configversion":{"type":"string","description":"Timestamp of the last configuration change, in `yyyyMMddHHmmss` form; empty when no value has been set."},"heartbeatseconds":{"type":"string","description":"Ping interval in seconds. The default is 300."},"configrefreshseconds":{"type":"string","description":"How often the kiosk should refresh this configuration, in seconds. The default is 900."},"paymentchannels":{"type":"string","description":"Paystack channels allowed for walk-in payments, as configured for the platform."},"brandname":{"type":"string","description":"Brand name to display, for example `Afribox`."},"cameraenabled":{"type":"string","enum":["True","False"],"description":"Camera feature flag. The server keeps it `False` until the camera is installed and configured for that box."},"cameraip":{"type":"string","description":"Camera IP address. Empty until configured."},"cameraport":{"type":"string","description":"Camera HTTP port. The default is 80."},"camerausername":{"type":"string","description":"Camera user name. The default is `admin`."},"camerapassword":{"type":"string","description":"Camera password. Returned only to the bound kiosk; never log the response."},"camerasnapshotchannel":{"type":"string","description":"Camera snapshot channel. The default is 101."}},"description":"Per-box configuration returned to the bound kiosk.","title":"KioskConfigData"}},"title":"KioskConfigResponse"},"example":{"statuscode":"00","statusmessage":"Successful","config":{"boxid":"1","boxcode":"BOX001","configversion":"20261211143000","heartbeatseconds":"300","configrefreshseconds":"900","paymentchannels":"card,bank,ussd","brandname":"Afribox","cameraenabled":"False","cameraip":"","cameraport":"80","camerausername":"admin","camerapassword":"","camerasnapshotchannel":"101"}}}}},"404":{"description":"Unknown path — returns the JSON envelope with `statuscode` `99`, not an HTML page."},"500":{"description":"Unexpected server error — returns the JSON envelope with `statuscode` `99`, not an ASP.NET page."}}}
+>
+  
+</StatusCodes>
+
+
+      

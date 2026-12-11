@@ -80,7 +80,7 @@ BOOLEAN_PROPS = {
     "notificationsent", "notificationread", "verified", "retryable",
     "courierassigned", "courierdispatchassigned", "boxonline", "boxactive",
     "retrieved", "retrievecompleted", "retrieverequested", "dropcodeused",
-    "collectcodeused",
+    "collectcodeused", "cameraenabled",
 }
 # Fields served as server-local strings: M/d/yyyy h:mm:ss AM/PM, no timezone (UTC+1).
 DATE_PROPS = {
@@ -89,7 +89,7 @@ DATE_PROPS = {
     "retrievedate", "retrievecompletedate", "deliveryrequesteddate",
     "courierassigneddate", "courierdispatchdate", "pickedupdate", "delivereddate",
     "verifieddate", "datecreatedshortdate", "datecreatedshorttime",
-    "datecreatedlongdate",
+    "datecreatedlongdate", "pickupdeadline",
 }
 EMAIL_PROPS = {
     "email", "emailaddress", "customeremailaddress", "senderemail",
@@ -118,6 +118,7 @@ ACTION = {
     "couriers": "List the couriers", "cities": "List the cities", "states": "List the states",
     "sizes": "List the sizes", "boxes": "List the boxes", "availableboxes": "List the available boxes",
     "cards": "List the saved cards", "ping": "Ping", "setup": "Set up",
+    "config": "Get the configuration of", "provision": "Provision",
     "webhook": "Handle the Paystack webhook",
 }
 
@@ -237,7 +238,7 @@ WRITE_HINTS = (
     "edit", "changepassword", "resetpassword", "signup", "login", "logout", "otp",
     "forgotpassword", "reserve", "drop", "collect", "initialize", "verify",
     "success", "webhook", "support", "wallettransaction", "hold", "release",
-    "snapshot", "setup",
+    "snapshot", "setup", "provision",
 )
 
 

@@ -16,6 +16,31 @@ The locker device uses the `kiosk` endpoints with the **application key**.
   `statuscode`/`statusmessage`; the server records the last-seen time (visible on the box as
   `datelastping`).
 
+## Provisioning and key rotation
+
+- A new kiosk is provisioned once with a one-time code. The same APK can be used on every box;
+  the key is issued per box.
+- In the console, a Super Administrator opens **Box provisioning**, selects the box and generates
+  a code. The code expires after **24 hours** and can be used **once**.
+- On the kiosk, open the provisioning screen and enter the box code and the one-time code. The
+  provisioning response returns the new per-box key **once**; store it on the device.
+- The previous key stops working immediately. If the kiosk does not receive the response, generate
+  a new code and retry; the first code cannot be reused.
+- Manual rotation of a box-bound key in **Applications** is disabled. Use **Box provisioning** so
+  the kiosk receives the new key.
+
+## Box configuration
+
+- `POST /kiosk/config/` — `{ apikey }`; returns the configuration for the box bound to the key.
+  The key must be **box-bound**: a network-scoped key returns `12`, and an invalid key returns
+  `98`.
+- The response carries `boxid`, `boxcode`, `heartbeatseconds`, `configrefreshseconds`,
+  `paymentchannels`, `brandname`, `configversion` and the per-box camera settings.
+- `cameraenabled` stays `"False"` until the camera is installed and configured for that box.
+  The response can contain the camera password; **do not log it**.
+- Apply the heartbeat, refresh and camera values after every refresh; the kiosk caches the last
+  values and continues with them if the API is unreachable.
+
 ## Appless reservation (walk-in users)
 
 1. `POST /kiosk/parcel/appless/verify` — takes a **`sizename`** and returns **one** available

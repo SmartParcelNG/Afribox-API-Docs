@@ -1,14 +1,14 @@
 {
   "info": {
     "title": "Afribox API",
-    "version": "2.1.26",
+    "version": "2.1.27",
     "description": "Afribox backend API (SmartParcel). All endpoints accept JSON over POST (unless noted). Authentication is via an `apikey` in the request body: an Application API key, a Business public key, a Business secret key, or (for `/admin/`) a dedicated admin key. Customer read endpoints also accept a `sessiontoken` returned by `/customer/login/`. The HTTP status is 200 (JSON responses are served as `application/json`); the outcome is reported in the body via `statuscode` (`00` = success) and `statusmessage`. A valid request with no results returns `00` with an empty array. Dates are served as `M/d/yyyy h:mm:ss AM/PM` with no timezone (the server is UTC+1); boolean fields are the strings `\"True\"`/`\"False\"`. `parceldetailid` is the parcel's unique detail identifier: it is never assigned to two parcels and is never reused."
   },
   "tags": {
     "core": "Public reference data: states, cities, boxes, sizes, fees, couriers, delivery areas.",
     "customer": "End-user accounts: signup/login/OTP, profile, saved cards, parcels, support.",
     "business": "Business/partner accounts: dashboard, boxes, parcels, wallet, transaction history.",
-    "kiosk": "Locker/device operations: setup, ping, parcel drop/collect, appless reserve/verify, snapshots.",
+    "kiosk": "Locker/device operations: setup, provisioning, configuration, ping, parcel drop/collect, appless reserve/verify, snapshots.",
     "pay": "Payments: parcel payment search/success, and the Paystack initialize/verify/status/return/webhook endpoints.",
     "parcel": "Parcel proof-of-delivery snapshots (list, fetch, image).",
     "track": "Public parcel tracking (reference + last four phone digits).",
@@ -18,7 +18,8 @@
     "/customer/cards/add/complete/",
     "/pay/return/",
     "/pay/webhook/paystack/",
-    "/health/"
+    "/health/",
+    "/internal/config/"
   ],
   "idempotentEndpoints": [
     "POST /admin/businesses/wallettransaction/new/",
@@ -37,24 +38,32 @@
     "POST /track/": {
       "readonly": true,
       "summary": "Track a parcel (public)",
-      "description": "Public parcel tracking for the web app and the AfriBox website. Requires the parcel `reference` **and** the last four digits of the recipient's phone (`phone4`) as a second factor; a wrong reference and a wrong phone both return `07` (the endpoint never confirms whether a reference exists). Returns only the current status and its history (status + timestamp) — names, addresses, phone numbers, locker numbers and opening codes are never returned. Staff and business names are not disclosed. Rate-limited; do not use it to enumerate references.",
+      "description": "Public parcel tracking for the web app and the AfriBox website. Requires the parcel `reference` **and** the last four digits of the recipient's phone (`phone4`) as a second factor; a wrong reference and a wrong phone both return `07` (the endpoint never confirms whether a reference exists). Returns the current status and its dated history, plus non-sensitive parcel context: reference, locker name and city, size, request type, and the 48 h pickup deadline when applicable. Names, addresses, phone numbers, locker numbers and opening codes are never returned. Staff and business names are not disclosed. Rate-limited; do not use it to enumerate references.",
       "responseExample": {
         "statuscode": "00",
         "statusmessage": "Successful",
+        "reference": "4084708791",
         "status": "In locker",
         "parcelstatusid": "2",
+        "boxname": "Cap Sud",
+        "cityname": "Marcory",
+        "sizename": "M",
+        "parcelrequesttypeid": "3",
+        "parcelrequesttype": "Customer to Customer",
+        "pickupdeadline": "11/30/2026 3:41:00 PM",
+        "pickupdeadlineiso": "2026-11-30T15:41:00Z",
         "timeline": [
           {
             "parcelstatusid": "1",
             "status": "Awaiting drop-off",
-            "datecreated": "11/5/2026 9:15:00 AM",
-            "datecreatediso": "2026-11-05T08:15:00Z"
+            "datecreated": "11/28/2026 9:14:00 AM",
+            "datecreatediso": "2026-11-28T09:14:00Z"
           },
           {
             "parcelstatusid": "2",
             "status": "In locker",
-            "datecreated": "11/5/2026 1:40:00 PM",
-            "datecreatediso": "2026-11-05T12:40:00Z"
+            "datecreated": "11/28/2026 3:40:00 PM",
+            "datecreatediso": "2026-11-28T15:40:00Z"
           }
         ]
       }
@@ -280,6 +289,63 @@
     "POST /kiosk/setup/": {
       "summary": "Set up a box from its code",
       "description": "Establishes a machine's identity from `boxcode` and returns the full box record. A write; safe to call again."
+    },
+    "POST /kiosk/config/": {
+      "readonly": false,
+      "summary": "Get the kiosk's box configuration",
+      "description": "Returns the configuration for the box bound to the calling application key: box identity, heartbeat and refresh intervals, payment channels, brand name and the per-box camera settings. The key must be **box-bound**; a network-scoped key returns `12`, and an invalid key returns `98`. The camera password is returned only to the bound kiosk. Camera settings are applied only when `cameraenabled` is `\"True\"`; it stays `\"False\"` until the camera is installed and configured for that box. Do not log the response because it can contain the camera password.",
+      "responseExample": {
+        "statuscode": "00",
+        "statusmessage": "Successful",
+        "config": {
+          "boxid": "1",
+          "boxcode": "BOX001",
+          "configversion": "20261211143000",
+          "heartbeatseconds": "300",
+          "configrefreshseconds": "900",
+          "paymentchannels": "card,bank,ussd",
+          "brandname": "Afribox",
+          "cameraenabled": "False",
+          "cameraip": "",
+          "cameraport": "80",
+          "camerausername": "admin",
+          "camerapassword": "",
+          "camerasnapshotchannel": "101"
+        }
+      }
+    },
+    "POST /kiosk/provision/": {
+      "readonly": false,
+      "summary": "Provision a kiosk with a one-time code",
+      "description": "Exchanges a one-time provisioning code for a new per-box application key. A Super Administrator generates the code in the console under **Box provisioning**; it expires after **24 hours** and can be used **once**. The endpoint rotates the box's active kiosk key, returns the new key **once**, and invalidates the previous key immediately. Store the returned key on the device; it is never shown again. If the device does not receive the response, generate a new code and retry. No `apikey` is sent; the one-time code is the credential. A wrong, expired or reused code returns `07`; a box without an active kiosk application returns `12`.",
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "boxcode": {
+            "type": "string",
+            "description": "Box code, for example `BOX001`."
+          },
+          "provisioningcode": {
+            "type": "string",
+            "description": "One-time code generated in the console. Case-insensitive; 16 characters."
+          }
+        },
+        "required": [
+          "boxcode",
+          "provisioningcode"
+        ]
+      },
+      "example": {
+        "boxcode": "BOX001",
+        "provisioningcode": "A1B2C3D4E5F60718"
+      },
+      "responseExample": {
+        "statuscode": "00",
+        "statusmessage": "Successful",
+        "apikey": "<new per-box key, shown once>",
+        "boxid": "1",
+        "boxcode": "BOX001"
+      }
     },
     "POST /kiosk/ping/": {
       "summary": "Box heartbeat",
@@ -822,6 +888,16 @@
     "flowtype": {
       "description": "Informational payment flow, free-form: `web` (B2B/B2C) or `appless` (kiosk). The API does not validate it."
     },
+    "cameraenabled": {
+      "enum": [
+        "True",
+        "False"
+      ],
+      "description": "Camera feature flag. The server keeps it `False` until the camera is installed and configured for that box."
+    },
+    "provisioningcode": {
+      "description": "One-time provisioning code generated in the console: 16 characters, case-insensitive, single use, 24-hour expiry."
+    },
     "createdby": {
       "description": "Numeric SYS_Users.UserID of the staff user performing the action; optional on wallet writes (defaults to the business's primary user, or 0). Discover via /business/users/list/."
     },
@@ -1264,6 +1340,84 @@
         },
         "collectcode": {
           "description": "The collect code for the recipient. The platform API-call log masks it."
+        }
+      }
+    },
+    "KioskConfig": {
+      "description": "Kiosk configuration request. The application key must be bound to a box.",
+      "properties": {
+        "apikey": {
+          "description": "A box-bound kiosk application key. A network-scoped key returns `12`."
+        }
+      }
+    },
+    "KioskConfigData": {
+      "description": "Per-box configuration returned to the bound kiosk.",
+      "properties": {
+        "boxid": {
+          "description": "Numeric box id."
+        },
+        "boxcode": {
+          "description": "Box code, for example `BOX001`."
+        },
+        "configversion": {
+          "description": "Timestamp of the last configuration change, in `yyyyMMddHHmmss` form; empty when no value has been set."
+        },
+        "heartbeatseconds": {
+          "description": "Ping interval in seconds. The default is 300."
+        },
+        "configrefreshseconds": {
+          "description": "How often the kiosk should refresh this configuration, in seconds. The default is 900."
+        },
+        "paymentchannels": {
+          "description": "Paystack channels allowed for walk-in payments, as configured for the platform."
+        },
+        "brandname": {
+          "description": "Brand name to display, for example `Afribox`."
+        },
+        "cameraip": {
+          "description": "Camera IP address. Empty until configured."
+        },
+        "cameraport": {
+          "description": "Camera HTTP port. The default is 80."
+        },
+        "camerausername": {
+          "description": "Camera user name. The default is `admin`."
+        },
+        "camerapassword": {
+          "description": "Camera password. Returned only to the bound kiosk; never log the response."
+        },
+        "camerasnapshotchannel": {
+          "description": "Camera snapshot channel. The default is 101."
+        }
+      }
+    },
+    "KioskProvision": {
+      "description": "Kiosk provisioning request. The one-time code is the credential; no `apikey` is sent.",
+      "required": [
+        "boxcode",
+        "provisioningcode"
+      ],
+      "properties": {
+        "boxcode": {
+          "description": "Box code, for example `BOX001`."
+        },
+        "provisioningcode": {
+          "description": "One-time code generated in the console. Case-insensitive; 16 characters."
+        }
+      }
+    },
+    "KioskProvisionResponse": {
+      "description": "Provisioning result. The new key is returned only once.",
+      "properties": {
+        "apikey": {
+          "description": "New per-box application key. Store it on the device; it is never shown again. Do not log it."
+        },
+        "boxid": {
+          "description": "Numeric box id."
+        },
+        "boxcode": {
+          "description": "Box code, for example `BOX001`."
         }
       }
     },

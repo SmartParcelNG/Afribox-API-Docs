@@ -1,0 +1,69 @@
+---
+id: post-kiosk-provision
+title: "Provision a kiosk with a one-time code"
+description: "Exchanges a one-time provisioning code for a new per-box application key. A Super Administrator generates the code in the console under **Box provisioning**; it expires after **24 hours** and can be used **once**. The endpoint rotates the box's active kiosk key, returns the new key **once**, and invalidates the previous key immediately. Store the returned key on the device; it is never shown again. If the device does not receive the response, generate a new code and retry. No `apikey` is sent; the one-time code is the credential. A wrong, expired or reused code returns `07`; a box without an active kiosk application returns `12`."
+sidebar_label: "Provision a kiosk with a one-time code"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api/write/afribox-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Provision a kiosk with a one-time code"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/kiosk/provision/"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Exchanges a one-time provisioning code for a new per-box application key. A Super Administrator generates the code in the console under **Box provisioning**; it expires after **24 hours** and can be used **once**. The endpoint rotates the box's active kiosk key, returns the new key **once**, and invalidates the previous key immediately. Store the returned key on the device; it is never shown again. If the device does not receive the response, generate a new code and retry. No `apikey` is sent; the one-time code is the credential. A wrong, expired or reused code returns `07`; a box without an active kiosk application returns `12`.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"boxcode":{"type":"string","description":"Box code, for example `BOX001`."},"provisioningcode":{"type":"string","description":"One-time code generated in the console. Case-insensitive; 16 characters."}},"required":["boxcode","provisioningcode"]},"example":{"boxcode":"BOX001","provisioningcode":"A1B2C3D4E5F60718"}}}}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  responses={{"200":{"description":"Result envelope (`statuscode`/`statusmessage`). `00` = success; a valid request with no results is `00` with an empty array (not `99`/`null`). Any other `statuscode` (e.g. `04`, `98`, `99`) indicates a failure.","content":{"application/json":{"schema":{"type":"object","properties":{"statuscode":{"type":"string","enum":["00","01","02","03","04","05","06","07","08","09","10","11","12","429","98","99"],"description":"Result code: 00 success; 01 no post data; 02 invalid post data (JSON parse error); 03 null post data; 04 missing required field; 05 invalid field value; 06 value not in the allowed set; 07 not found; 08 conflict; 09 business-rule refusal (not retryable unless `retryable` is `True`); 10 insufficient balance; 11 reserved; 12 forbidden (role not allowed); 429 rate limited (per-key quota); 98 authentication failed; 99 unexpected server error (retryable). See `errorcode` for a stable identifier and `retryable`."},"statusmessage":{"type":"string"},"errorcode":{"type":"string","description":"Stable, language-invariant error identifier (empty on success). Derived from `statuscode`: MISSING_FIELD, INVALID_FIELD, NOT_ALLOWED_VALUE, NOT_FOUND, CONFLICT, BUSINESS_RULE, INSUFFICIENT_BALANCE, RESERVED, AUTHENTICATION_FAILED, INTERNAL_ERROR; specific codes are used where meaningful (e.g. PAYMENT_ALREADY_USED, LOCKER_NOT_AVAILABLE, CREDIT_ADMIN_ONLY, INVALID_RESET_CODE, RATE_LIMITED)."},"errorfield":{"type":"string","description":"Request field implicated in the error, when applicable (empty otherwise)."},"retryable":{"type":"string","enum":["True","False"],"description":"Boolean serialized by the server as the string \"True\" or \"False\"."},"apikey":{"type":"string","description":"New per-box application key. Store it on the device; it is never shown again. Do not log it."},"boxid":{"type":"string","description":"Numeric box id."},"boxcode":{"type":"string","description":"Box code, for example `BOX001`."}},"required":["apikey"],"description":"Provisioning result. The new key is returned only once.","title":"KioskProvisionResponse"},"example":{"statuscode":"00","statusmessage":"Successful","apikey":"<new per-box key, shown once>","boxid":"1","boxcode":"BOX001"}}}},"404":{"description":"Unknown path — returns the JSON envelope with `statuscode` `99`, not an HTML page."},"500":{"description":"Unexpected server error — returns the JSON envelope with `statuscode` `99`, not an ASP.NET page."}}}
+>
+  
+</StatusCodes>
+
+
+      

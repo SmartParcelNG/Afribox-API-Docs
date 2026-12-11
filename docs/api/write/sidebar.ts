@@ -214,6 +214,12 @@ const sidebar: SidebarsConfig = {
       items: [
         {
           type: "doc",
+          id: "api/write/post-kiosk-config",
+          label: "Get the kiosk's box configuration",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "api/write/post-kiosk-parcel-appless-reserve",
           label: "Appless Reserve",
           className: "api-method post",
@@ -246,6 +252,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api/write/post-kiosk-ping",
           label: "Box heartbeat",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api/write/post-kiosk-provision",
+          label: "Provision a kiosk with a one-time code",
           className: "api-method post",
         },
         {

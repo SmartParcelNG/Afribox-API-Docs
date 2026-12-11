@@ -13,7 +13,7 @@ sidebar_position: 4
   every changelog entry below**, and each release is archived immutably at
   `…/openapi-<version>.json` while `…/openapi.json` is always the current one — diff two
   readings or pin one. **The authoritative version is the `info.version` of `…/openapi.json`**
-  (currently **2.1.26**); the other `openapi-<version>.json` files are past releases, not
+  (currently **2.1.27**); the other `openapi-<version>.json` files are past releases, not
   alternatives, and any older number quoted in a guide is only an example.
 - **Additive** changes (new endpoints, new optional fields) may ship at any time with **no
   notice**; ignore fields you do not know.
@@ -54,8 +54,15 @@ Each entry is dated when the work shipped; the number in brackets is the contrac
 - **Kiosk guide covers the remaining walk-in and retry rules.** Optional `sendername`/`recipientname`, the 30-second drop/collect read timeout, opening on a repeated `00`, retrying the same payment reference after a refused reservation, and opening the `boxlockernumber` from the reservation reply.
 - The 20 November deployment was served while `info.version` still said **2.1.22**; the 2.1.23 contract was published on 23 November.
 
+### 2026-12-11 (2.1.27)
+
+- **Kiosk configuration endpoint.** `POST /kiosk/config/` returns the configuration for the box bound to the calling application key: box identity, heartbeat and configuration-refresh intervals, payment channels, brand name and per-box camera settings. The key must be **box-bound**; a network-scoped key returns `12`, and an invalid key returns `98`. Camera settings stay off (`cameraenabled: "False"`) until the camera is installed and configured for that box. The response can contain the camera password, so the kiosk must not log it.
+- **Kiosk provisioning and key rotation.** `POST /kiosk/provision/` exchanges a one-time code for a new per-box application key. A Super Administrator generates the code in the console under **Box provisioning**; it expires after **24 hours** and can be used **once**. The endpoint rotates the box's active kiosk key, returns the new key **once**, and invalidates the previous key immediately. Store it on the device; it is never shown again. A wrong, expired or reused code returns `07`; a box without an active kiosk application returns `12`. Manual rotation of a box-bound key in the console is disabled; use provisioning.
+- **Application keys are hashed at rest.** New and rotated application keys store a SHA-256 hash, a DPAPI ciphertext and a masked display value; the plaintext key is not stored. The console shows only the masked value after creation or rotation, and the full key is shown once. Active legacy keys keep their plaintext until rotated; deactivating a key clears it.
+
 ### 2026-12-02 (2.1.26)
 
+- **`/track/` returns non-sensitive parcel context.** The public tracking response now includes the reference, locker name and city, size, request type, and the **48 h pickup deadline** (`pickupdeadline`, `pickupdeadlineiso`) for pickup parcels that are in the locker. Names, phone numbers, addresses, locker numbers and opening codes are still never returned.
 - **`parceldetailid` is unique and is not reused.** The contract now states that the parcel detail identifier is never assigned to two parcels and is never reused. Door cycles must be recorded against the `parceldetailid` and the operation (drop-off or collection).
 - **Replay scope is the operation in progress.** On a replayed drop or collect `00`, open the door only if this parcel's door **for the operation in progress (drop-off or collection)** was not seen open and then closed; once seen open and closed, do not reopen. A walk-in reservation counts as the drop-off operation. This narrows the 2.1.25 rule: a drop-off cycle is not used for a collection replay, and vice versa.
 
@@ -93,11 +100,16 @@ Each entry is dated when the work shipped; the number in brackets is the contrac
 | 2026-11-28 | next (console hotfix) | C3 staff roles | deployed |
 | 2026-12-02 | 2.1.26 | ParcelDetailID uniqueness | deployed |
 | 2026-12-02 | 2.1.26 | S5 replay wording by operation | deployed |
+| 2026-12-11 | 2.1.27 | Kiosk config endpoint | staging |
+| 2026-12-11 | 2.1.27 | Kiosk provisioning and key rotation | staging |
+| 2026-12-11 | 2.1.27 | Application key hash and masked display | staging |
 | pending | next | P9b retrieval design and cost | design |
 | pending | next | P1–P3 photo model | approved with conditions; conditions met; implementation next |
 | after W4 | next | P2 collection extension | decision |
 
 2.1.24 was published before P8 and the byte-exact S3 rule were ready; 2.1.25 is the version that contains them. Published versions are not backdated, and both remain archived.
+
+2.1.27 was tested on staging; production rollout is pending. The 2.1.27 spec also carries the 2.1.26 `/track/` context fields, which were deployed with 2.1.26 but documented later.
 
 ### 2026-11-28 — Console hotfix (P7 C1–C3)
 
@@ -198,7 +210,7 @@ Committed on 26 November 2026 and deployed to staging on 28 November 2026.
 
 ### 2026-11-05 (2.1.13)
 
-- **`/track/` — public parcel tracking.** Takes the parcel `reference` plus the last four digits of the recipient's phone (`phone4`) and returns only the current status and its history. Names, phone numbers, addresses and opening codes are never returned; a wrong reference and a wrong phone both return `07`.
+- **`/track/` — public parcel tracking.** Takes the parcel `reference` plus the last four digits of the recipient's phone (`phone4`) and returns the current status and its history. Names, phone numbers, addresses and opening codes are never returned; a wrong reference and a wrong phone both return `07`.
 - **`/business/parcels/create/bulk/` — up to 100 parcels per call.** Each line is validated and created independently; the response carries one result per line. The wallet is debited only for parcels that were actually created.
 - **`/business/forgotpassword/` and OTP reset for business staff.** A six-digit emailed code lets a Pro user reset a forgotten password; signed-in users can still change it with their current password.
 - **Business staff roles (`admin` / `operator`).** All staff share the business wallet. Operators can create and view parcels; cancelling a refund moves money, so it requires the `admin` role (API keys keep their existing access). `/business/login/` and `/business/users/list/` return `businessrole`. A refused action returns `12 FORBIDDEN`.

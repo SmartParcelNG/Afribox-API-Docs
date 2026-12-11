@@ -18,6 +18,18 @@ after a timeout or network cut.
 - The API marks a box offline after **15 minutes** without a ping. A 5-minute cadence leaves room for one lost ping.
 - A box that has never pinged is not reliable for booking.
 
+## Provisioning and box-bound keys
+
+- A kiosk key is bound to one box. It can only act on that box; a request for another box returns
+  `12`.
+- Rotate a box-bound key through **Box provisioning** in the console: generate a one-time code
+  (24-hour expiry, single use) and enter it on the kiosk with the box code. The old key stops
+  immediately and the new key is returned once.
+- Manual rotation of a box-bound key in **Applications** is disabled.
+- `POST /kiosk/config/` returns the box's heartbeat, refresh, payment-channel, brand and camera
+  settings. It requires the box-bound key and can return the camera password; do not log it. Keep
+  `cameraenabled` false until the camera is installed and configured for that box.
+
 ## Application key scope
 
 A locker should use an application key with **scope `kiosk`**. That scope is limited to the

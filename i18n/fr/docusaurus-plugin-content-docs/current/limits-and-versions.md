@@ -19,7 +19,7 @@ voir [Limits, versions & changelog](/docs/limits-and-versions).
   chaque entrée de changelog ci-dessous**, et chaque version est archivée de façon immuable à
   `…/openapi-<version>.json` tandis que `…/openapi.json` est toujours la version courante —
   comparez deux relevés ou épinglez-en un. **La version faisant foi est le `info.version` de
-  `…/openapi.json`** (actuellement **2.1.26**) ; les autres fichiers `openapi-<version>.json`
+  `…/openapi.json`** (actuellement **2.1.27**) ; les autres fichiers `openapi-<version>.json`
   sont d'anciennes versions, pas des alternatives, et tout numéro plus ancien cité dans un guide
   n'est qu'un exemple.
 - Les changements **additifs** (nouveaux points, nouveaux champs facultatifs) peuvent sortir à
@@ -54,8 +54,15 @@ voir [Limits, versions & changelog](/docs/limits-and-versions).
 
 Chaque entrée porte la date de livraison du travail ; le nombre entre crochets est la version du contrat produite (`info.version`), qui est la version faisant foi.
 
+### 2026-12-11 (2.1.27)
+
+- **Point de configuration du kiosque.** `POST /kiosk/config/` renvoie la configuration de la boîte liée à la clé d'application appelante : identité de la boîte, intervalles de battement de cœur et de rafraîchissement, canaux de paiement, nom de marque et réglages caméra propres à la boîte. La clé doit être **liée à une boîte** ; une clé réseau renvoie `12` et une clé invalide `98`. Les réglages caméra restent désactivés (`cameraenabled: "False"`) tant que la caméra n'est pas installée et configurée pour cette boîte. La réponse peut contenir le mot de passe caméra ; le kiosque ne doit pas la journaliser.
+- **Provisionnement du kiosque et rotation de clé.** `POST /kiosk/provision/` échange un code à usage unique contre une nouvelle clé d'application propre à la boîte. Un Super Administrateur génère le code dans la console, sous **Box provisioning** ; il expire après **24 heures** et ne peut servir **qu'une fois**. Le point d'accès renouvelle la clé kiosque active, renvoie la nouvelle clé **une fois** et invalide immédiatement l'ancienne. Stockez-la sur l'appareil ; elle n'est plus jamais affichée. Un code faux, expiré ou déjà utilisé renvoie `07` ; une boîte sans application kiosque active renvoie `12`. La rotation manuelle d'une clé liée à une boîte est désactivée dans la console ; utilisez le provisionnement.
+- **Clés d'application hachées au repos.** Les clés nouvelles et renouvelées stockent un hash SHA-256, un cryptogramme DPAPI et une valeur masquée ; la clé en clair n'est pas stockée. La console n'affiche que la valeur masquée après création ou rotation, et la clé complète n'est affichée qu'une fois. Les clés existantes actives conservent leur clair jusqu'à leur rotation ; la désactivation efface le clair.
+
 ### 2026-12-02 (2.1.26)
 
+- **`/track/` renvoie le contexte non sensible du colis.** La réponse de suivi public inclut désormais la référence, le nom et la ville de la consigne, la taille, le type de demande et la **date limite de retrait de 48 h** (`pickupdeadline`, `pickupdeadlineiso`) pour les colis à retirer qui sont en consigne. Les noms, téléphones, adresses, numéros de casier et codes d'ouverture ne sont toujours jamais renvoyés.
 - **`parceldetailid` est unique et n'est jamais réutilisé.** Le contrat indique désormais que l'identifiant de détail du colis n'est jamais attribué à deux colis et n'est jamais réutilisé. Les cycles de porte doivent être enregistrés avec le `parceldetailid` et l'opération (dépôt ou retrait).
 - **Le rejeu porte sur l'opération en cours.** Sur un `00` rejoué de dépôt ou de retrait, n'ouvrez la porte que si celle de ce colis **pour l'opération en cours (dépôt ou retrait)** n'a pas été vue ouverte puis fermée ; une fois vue ouverte et fermée, ne la rouvrez pas. Une réservation appless compte comme l'opération de dépôt. Cela précise la règle 2.1.25 : un cycle de dépôt n'est pas utilisé pour un rejeu de retrait, et inversement.
 
@@ -91,11 +98,16 @@ Chaque entrée porte la date de livraison du travail ; le nombre entre crochets 
 | 2026-11-28 | prochaine (correctif console) | C3 rôles | déployé |
 | 2026-12-02 | 2.1.26 | Unicité de ParcelDetailID | déployé |
 | 2026-12-02 | 2.1.26 | S5 formulation du rejeu par opération | déployé |
+| 2026-12-11 | 2.1.27 | Point de configuration du kiosque | staging |
+| 2026-12-11 | 2.1.27 | Provisionnement et rotation de clé | staging |
+| 2026-12-11 | 2.1.27 | Hash et affichage masqué des clés | staging |
 | à venir | suivant | P9b conception et coût | design |
 | à venir | suivant | P1–P3 modèle photo | approuvé avec conditions ; conditions remplies ; mise en œuvre à venir |
 | après W4 | suivant | P2 extension du retrait | décision |
 
 2.1.24 a été publié avant que P8 et la règle S3 byte-exact ne soient prêts ; 2.1.25 est la version qui les contient. Les versions publiées ne sont pas antidatées et les deux restent archivées.
+
+2.1.27 a été testé sur le staging ; le déploiement en production est en attente. La spécification 2.1.27 inclut aussi les champs de contexte `/track/` de 2.1.26, déployés avec 2.1.26 mais documentés plus tard.
 
 ### 2026-11-28 — Correctif console (P7 C1–C3)
 

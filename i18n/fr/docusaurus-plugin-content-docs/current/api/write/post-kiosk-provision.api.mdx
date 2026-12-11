@@ -1,0 +1,69 @@
+---
+id: post-kiosk-provision
+title: "Provisionner un kiosque avec un code à usage unique"
+description: "Échange un code de provisionnement à usage unique contre une nouvelle clé d'application propre à la boîte. Un Super Administrateur génère le code dans la console, sous **Box provisioning** ; il expire après **24 heures** et ne peut servir **qu'une fois**. Le point d'accès renouvelle la clé kiosque active de la boîte, renvoie la nouvelle clé **une seule fois** et invalide immédiatement l'ancienne. Stockez la clé reçue sur l'appareil ; elle n'est plus jamais affichée. Si l'appareil ne reçoit pas la réponse, générez un nouveau code et réessayez. Aucun `apikey` n'est envoyé : le code à usage unique est l'authentification. Un code faux, expiré ou déjà utilisé renvoie `07` ; une boîte sans application kiosque active renvoie `12`."
+sidebar_label: "Provisionner un kiosque avec un code à usage unique"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/current/api/write/afribox-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Provisionner un kiosque avec un code à usage unique"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/kiosk/provision/"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Échange un code de provisionnement à usage unique contre une nouvelle clé d'application propre à la boîte. Un Super Administrateur génère le code dans la console, sous **Box provisioning** ; il expire après **24 heures** et ne peut servir **qu'une fois**. Le point d'accès renouvelle la clé kiosque active de la boîte, renvoie la nouvelle clé **une seule fois** et invalide immédiatement l'ancienne. Stockez la clé reçue sur l'appareil ; elle n'est plus jamais affichée. Si l'appareil ne reçoit pas la réponse, générez un nouveau code et réessayez. Aucun `apikey` n'est envoyé : le code à usage unique est l'authentification. Un code faux, expiré ou déjà utilisé renvoie `07` ; une boîte sans application kiosque active renvoie `12`.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"boxcode":{"type":"string","description":"Box code, for example `BOX001`."},"provisioningcode":{"type":"string","description":"One-time code generated in the console. Case-insensitive; 16 characters."}},"required":["boxcode","provisioningcode"]},"example":{"boxcode":"BOX001","provisioningcode":"A1B2C3D4E5F60718"}}}}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  responses={{"200":{"description":"Enveloppe de résultat (statuscode/statusmessage). Un `statuscode` différent de `00` indique une erreur.","content":{"application/json":{"schema":{"type":"object","properties":{"statuscode":{"type":"string","enum":["00","01","02","03","04","05","06","07","08","09","10","11","12","429","98","99"],"description":"Result code: 00 success; 01 no post data; 02 invalid post data (JSON parse error); 03 null post data; 04 missing required field; 05 invalid field value; 06 value not in the allowed set; 07 not found; 08 conflict; 09 business-rule refusal (not retryable unless `retryable` is `True`); 10 insufficient balance; 11 reserved; 12 forbidden (role not allowed); 429 rate limited (per-key quota); 98 authentication failed; 99 unexpected server error (retryable). See `errorcode` for a stable identifier and `retryable`."},"statusmessage":{"type":"string"},"errorcode":{"type":"string","description":"Stable, language-invariant error identifier (empty on success). Derived from `statuscode`: MISSING_FIELD, INVALID_FIELD, NOT_ALLOWED_VALUE, NOT_FOUND, CONFLICT, BUSINESS_RULE, INSUFFICIENT_BALANCE, RESERVED, AUTHENTICATION_FAILED, INTERNAL_ERROR; specific codes are used where meaningful (e.g. PAYMENT_ALREADY_USED, LOCKER_NOT_AVAILABLE, CREDIT_ADMIN_ONLY, INVALID_RESET_CODE, RATE_LIMITED)."},"errorfield":{"type":"string","description":"Request field implicated in the error, when applicable (empty otherwise)."},"retryable":{"type":"string","enum":["True","False"],"description":"Boolean serialized by the server as the string \"True\" or \"False\"."},"apikey":{"type":"string","description":"Nouvelle clé d'application propre à la boîte. Stockez-la sur l'appareil ; elle n'est plus jamais affichée. Ne la journalisez pas."},"boxid":{"type":"string","description":"Identifiant numérique de la boîte."},"boxcode":{"type":"string","description":"Code de la boîte, par exemple `BOX001`."}},"required":["apikey"],"description":"Résultat du provisionnement. La nouvelle clé n'est renvoyée qu'une seule fois.","title":"KioskProvisionResponse"},"example":{"statuscode":"00","statusmessage":"Successful","apikey":"<new per-box key, shown once>","boxid":"1","boxcode":"BOX001"}}}},"404":{"description":"Unknown path — returns the JSON envelope with `statuscode` `99`, not an HTML page."},"500":{"description":"Unexpected server error — returns the JSON envelope with `statuscode` `99`, not an ASP.NET page."}}}
+>
+  
+</StatusCodes>
+
+
+      

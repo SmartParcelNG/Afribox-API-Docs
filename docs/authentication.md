@@ -26,9 +26,12 @@ All endpoints authenticate with an `apikey` sent **in the JSON request body**
 
 - The **application key** and the **admin key** are issued by the Afribox team — they are not
   self-service for production. In the console, **Applications** (Super Administrators) creates an
-  application, shows its key masked with a reveal/copy action, and lets you **deactivate** it or
-  **rotate** its key. A trial or staging key can be created there without a support request; for
-  production, Afribox creates the key and hands it over once.
+  application and shows the full key **once**. Afterwards only the masked value is stored and
+  displayed; the key is not kept in plaintext. **Network/business** application keys can be
+  deactivated or rotated there. A **box-bound kiosk key** is rotated through **Box provisioning**:
+  generate a one-time code and enter it on the kiosk; the old key stops immediately. A trial or
+  staging key can be created there without a support request; for production, Afribox creates the
+  key and hands it over once.
 - The **business public** and **business secret** keys are on the business record
   (`BusinessDetails.aspx`). Both are shown masked with a reveal/copy action, visible to Super
   Administrators only — keep the **secret key** server-side.
@@ -48,6 +51,12 @@ All endpoints authenticate with an `apikey` sent **in the JSON request body**
   operation plus `/core/boxes/info/`, `/core/boxes/availability/`, `/core/boxes/list/`,
   `/core/fees/appless/`, `/pay/initialize/` and `/pay/status/`; any other endpoint returns `98`.
   See [Kiosk operating rules](./guides/kiosk-operations#application-key-scope).
+:::
+
+:::note Kiosk keys
+A box-bound kiosk key may call only its own box. The kiosk fetches its configuration at
+`POST /kiosk/config/` and can rotate itself with a one-time code at `POST /kiosk/provision/`.
+Manual rotation of a box-bound key in **Applications** is disabled; use **Box provisioning**.
 :::
 
 ## Customer session token

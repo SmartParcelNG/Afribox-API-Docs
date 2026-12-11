@@ -214,6 +214,12 @@ const sidebar: SidebarsConfig = {
       items: [
         {
           type: "doc",
+          id: "fr/docusaurus-plugin-content-docs/current/api/write/post-kiosk-config",
+          label: "Obtenir la configuration de la boîte du kiosque",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/write/post-kiosk-parcel-appless-reserve",
           label: "Réserver un casier (appless)",
           className: "api-method post",
@@ -246,6 +252,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "fr/docusaurus-plugin-content-docs/current/api/write/post-kiosk-ping",
           label: "Ping du casier",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "fr/docusaurus-plugin-content-docs/current/api/write/post-kiosk-provision",
+          label: "Provisionner un kiosque avec un code à usage unique",
           className: "api-method post",
         },
         {

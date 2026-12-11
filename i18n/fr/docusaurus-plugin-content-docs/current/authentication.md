@@ -26,11 +26,14 @@ détermine lequel est attendu.
 ## Obtenir une clé
 
 - La **clé d'application** et la **clé d'administration** sont délivrées par l'équipe Afribox —
-  elles ne sont pas en libre-service. Un administrateur lit la clé d'application d'un réseau dans
-  la console à **Administration → Réseaux → *réseau* → Accès API** : en lecture seule, masquée avec
-  une action révéler/copier, et visible des Super Administrateurs uniquement. Pour en obtenir une ou
-  la renouveler, contactez votre interlocuteur d'intégration Afribox — une clé renouvelée y est
-  publiée pour retrait plutôt qu'envoyée par messagerie ou e-mail.
+  elles ne sont pas en libre-service. Dans la console, **Applications** (Super Administrateurs)
+  crée une application et affiche la clé complète **une seule fois**. Ensuite, seule la valeur
+  masquée est stockée et affichée ; la clé n'est pas conservée en clair. Les clés d'application
+  **réseau/entreprise** peuvent y être désactivées ou renouvelées. Une **clé kiosque liée à une
+  boîte** se renouvelle via **Box provisioning** : générez un code à usage unique et saisissez-le
+  sur le kiosque ; l'ancienne clé cesse immédiatement de fonctionner. Une clé d'essai ou de staging
+  peut y être créée sans demande de support ; pour la production, Afribox crée la clé et la remet
+  une fois.
 - Les clés **publique** et **secrète** d'entreprise figurent sur la fiche de l'entreprise
   (`BusinessDetails.aspx`). Les deux sont affichées **masquées** avec une action révéler/copier,
   visibles des Super Administrateurs uniquement — gardez la **clé secrète** côté serveur.
@@ -45,6 +48,13 @@ détermine lequel est attendu.
 - La **clé d'application** est celle destinée aux applications et appareils clients. Elle est
   liée à l'application/réseau, pas à un client en particulier. Les coordonnées sont masquées sur
   `/core/parcels/search/` pour cette clé.
+:::
+
+:::note Clés kiosque
+Une clé kiosque liée à une boîte ne peut appeler que sa propre boîte. Le kiosque récupère sa
+configuration via `POST /kiosk/config/` et peut se renouveler avec un code à usage unique via
+`POST /kiosk/provision/`. La rotation manuelle d'une clé liée à une boîte dans **Applications**
+est désactivée ; utilisez **Box provisioning**.
 :::
 
 ## Jeton de session client

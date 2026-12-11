@@ -352,6 +352,14 @@
       "summary": "Instantané de colis",
       "description": "Téléverse un instantané de preuve de livraison (`snapshotevent` dropoff/pickup, `snapshotsequence` 1/2). `parceldetailid` est **l'identifiant autoritaire** : le serveur résout le colis et vérifie que les autres identifiants concordent (discordance → `09 PARCEL_IDENTIFIERS_MISMATCH`, colis inconnu → `07`). Rejouer le même `(parceldetailid, snapshotevent, snapshotsequence)` est **idempotent** — renvoie l'instantané existant au lieu d'un doublon ou d'une nouvelle notification."
     },
+    "post_kiosk_config": {
+      "summary": "Obtenir la configuration de la boîte du kiosque",
+      "description": "Renvoie la configuration de la boîte liée à la clé d'application appelante : identité de la boîte, intervalles de battement de cœur et de rafraîchissement, canaux de paiement, nom de marque et réglages caméra propres à la boîte. La clé doit être **liée à une boîte** ; une clé réseau renvoie `12` et une clé invalide `98`. Le mot de passe caméra n'est renvoyé qu'au kiosque lié. Les réglages caméra ne s'appliquent que si `cameraenabled` vaut `\"True\"` ; il reste `\"False\"` tant que la caméra n'est pas installée et configurée pour cette boîte. Ne journalisez pas la réponse : elle peut contenir le mot de passe caméra."
+    },
+    "post_kiosk_provision": {
+      "summary": "Provisionner un kiosque avec un code à usage unique",
+      "description": "Échange un code de provisionnement à usage unique contre une nouvelle clé d'application propre à la boîte. Un Super Administrateur génère le code dans la console, sous **Box provisioning** ; il expire après **24 heures** et ne peut servir **qu'une fois**. Le point d'accès renouvelle la clé kiosque active de la boîte, renvoie la nouvelle clé **une seule fois** et invalide immédiatement l'ancienne. Stockez la clé reçue sur l'appareil ; elle n'est plus jamais affichée. Si l'appareil ne reçoit pas la réponse, générez un nouveau code et réessayez. Aucun `apikey` n'est envoyé : le code à usage unique est l'authentification. Un code faux, expiré ou déjà utilisé renvoie `07` ; une boîte sans application kiosque active renvoie `12`."
+    },
     "post_kiosk_ping": {
       "summary": "Ping du casier"
     },
@@ -426,7 +434,7 @@
     },
     "post_track": {
       "summary": "Suivre un colis (public)",
-      "description": "Suivi public pour l'application web et le site AfriBox. Requiert la `reference` du colis **et** les quatre derniers chiffres du téléphone du destinataire (`phone4`). Une mauvaise référence et un mauvais numéro renvoient tous deux `07` (le point d'accès ne confirme jamais qu'une référence existe). Ne renvoie que le statut actuel et son historique (statut + date) — noms, adresses, téléphones, numéros de casier et codes d'ouverture ne sont jamais renvoyés. Limité en débit ; ne pas utiliser pour énumérer des références."
+      "description": "Suivi public pour l'application web et le site AfriBox. Requiert la `reference` du colis **et** les quatre derniers chiffres du téléphone du destinataire (`phone4`). Une mauvaise référence et un mauvais numéro renvoient tous deux `07` (le point d'accès ne confirme jamais qu'une référence existe). Renvoie le statut actuel et son historique daté, ainsi que des informations non sensibles : référence, nom et ville de la consigne, taille, type de demande et date limite de retrait (48 h) le cas échéant. Noms, adresses, téléphones, numéros de casier et codes d'ouverture ne sont jamais renvoyés. Limité en débit ; ne pas utiliser pour énumérer des références."
     },
     "post_business_forgotpassword": {
       "summary": "Démarrer la réinitialisation du mot de passe entreprise (code par e-mail)",
@@ -442,6 +450,60 @@
     }
   },
   "schemas": {
+    "TrackParcelResponse": {
+      "properties": {
+        "reference": "Référence du colis.",
+        "boxname": "Nom de la consigne.",
+        "cityname": "Ville de la consigne.",
+        "sizename": "Taille du colis.",
+        "parcelrequesttypeid": "Type de demande du colis.",
+        "parcelrequesttype": "Libellé du type de demande.",
+        "pickupdeadline": "Date limite de retrait (48 h après le dépôt) pour les colis à retirer.",
+        "pickupdeadlineiso": "Date limite de retrait au format ISO 8601 UTC."
+      }
+    },
+    "KioskConfig": {
+      "description": "Requête de configuration du kiosque. La clé d'application doit être liée à une boîte.",
+      "properties": {
+        "apikey": "Clé d'application kiosque liée à une boîte. Une clé réseau renvoie `12`."
+      }
+    },
+    "KioskConfigData": {
+      "description": "Configuration propre à la boîte, renvoyée au kiosque lié.",
+      "properties": {
+        "boxid": "Identifiant numérique de la boîte.",
+        "boxcode": "Code de la boîte, par exemple `BOX001`.",
+        "configversion": "Horodatage de la dernière modification de configuration, au format `yyyyMMddHHmmss` ; vide si aucune valeur n'a été définie.",
+        "heartbeatseconds": "Intervalle de ping en secondes. La valeur par défaut est 300.",
+        "configrefreshseconds": "Fréquence de rafraîchissement de cette configuration par le kiosque, en secondes. La valeur par défaut est 900.",
+        "paymentchannels": "Canaux Paystack autorisés pour les paiements appless, tels que configurés pour la plateforme.",
+        "brandname": "Nom de marque à afficher, par exemple `Afribox`.",
+        "cameraenabled": "Indicateur d'activation de la caméra. Le serveur le maintient à `False` tant que la caméra n'est pas installée et configurée pour cette boîte.",
+        "cameraip": "Adresse IP de la caméra. Vide tant qu'elle n'est pas configurée.",
+        "cameraport": "Port HTTP de la caméra. La valeur par défaut est 80.",
+        "camerausername": "Nom d'utilisateur de la caméra. La valeur par défaut est `admin`.",
+        "camerapassword": "Mot de passe de la caméra. Renvoyé uniquement au kiosque lié ; ne journalisez jamais la réponse.",
+        "camerasnapshotchannel": "Canal d'instantané de la caméra. La valeur par défaut est 101."
+      }
+    },
+    "KioskConfigResponse": {
+      "description": "Configuration de la boîte pour le kiosque lié."
+    },
+    "KioskProvision": {
+      "description": "Requête de provisionnement du kiosque. Le code à usage unique est l'authentification ; aucun `apikey` n'est envoyé.",
+      "properties": {
+        "boxcode": "Code de la boîte, par exemple `BOX001`.",
+        "provisioningcode": "Code à usage unique généré dans la console. Insensible à la casse ; 16 caractères."
+      }
+    },
+    "KioskProvisionResponse": {
+      "description": "Résultat du provisionnement. La nouvelle clé n'est renvoyée qu'une seule fois.",
+      "properties": {
+        "apikey": "Nouvelle clé d'application propre à la boîte. Stockez-la sur l'appareil ; elle n'est plus jamais affichée. Ne la journalisez pas.",
+        "boxid": "Identifiant numérique de la boîte.",
+        "boxcode": "Code de la boîte, par exemple `BOX001`."
+      }
+    },
     "DropParcelData": {
       "properties": {
         "parceldetailid": {

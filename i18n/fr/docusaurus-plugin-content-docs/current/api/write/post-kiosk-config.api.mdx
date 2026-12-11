@@ -1,0 +1,69 @@
+---
+id: post-kiosk-config
+title: "Obtenir la configuration de la boîte du kiosque"
+description: "Renvoie la configuration de la boîte liée à la clé d'application appelante : identité de la boîte, intervalles de battement de cœur et de rafraîchissement, canaux de paiement, nom de marque et réglages caméra propres à la boîte. La clé doit être **liée à une boîte** ; une clé réseau renvoie `12` et une clé invalide `98`. Le mot de passe caméra n'est renvoyé qu'au kiosque lié. Les réglages caméra ne s'appliquent que si `cameraenabled` vaut `'True'` ; il reste `'False'` tant que la caméra n'est pas installée et configurée pour cette boîte. Ne journalisez pas la réponse : elle peut contenir le mot de passe caméra."
+sidebar_label: "Obtenir la configuration de la boîte du kiosque"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/current/api/write/afribox-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Obtenir la configuration de la boîte du kiosque"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/kiosk/config/"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Renvoie la configuration de la boîte liée à la clé d'application appelante : identité de la boîte, intervalles de battement de cœur et de rafraîchissement, canaux de paiement, nom de marque et réglages caméra propres à la boîte. La clé doit être **liée à une boîte** ; une clé réseau renvoie `12` et une clé invalide `98`. Le mot de passe caméra n'est renvoyé qu'au kiosque lié. Les réglages caméra ne s'appliquent que si `cameraenabled` vaut `"True"` ; il reste `"False"` tant que la caméra n'est pas installée et configurée pour cette boîte. Ne journalisez pas la réponse : elle peut contenir le mot de passe caméra.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"apikey":{"type":"string","description":"Clé d'application kiosque liée à une boîte. Une clé réseau renvoie `12`."}},"required":["apikey"],"description":"Requête de configuration du kiosque. La clé d'application doit être liée à une boîte.","title":"KioskConfig"}}}}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  responses={{"200":{"description":"Enveloppe de résultat (statuscode/statusmessage). Un `statuscode` différent de `00` indique une erreur.","content":{"application/json":{"schema":{"type":"object","properties":{"statuscode":{"type":"string","enum":["00","01","02","03","04","05","06","07","08","09","10","11","12","429","98","99"],"description":"Result code: 00 success; 01 no post data; 02 invalid post data (JSON parse error); 03 null post data; 04 missing required field; 05 invalid field value; 06 value not in the allowed set; 07 not found; 08 conflict; 09 business-rule refusal (not retryable unless `retryable` is `True`); 10 insufficient balance; 11 reserved; 12 forbidden (role not allowed); 429 rate limited (per-key quota); 98 authentication failed; 99 unexpected server error (retryable). See `errorcode` for a stable identifier and `retryable`."},"statusmessage":{"type":"string"},"errorcode":{"type":"string","description":"Stable, language-invariant error identifier (empty on success). Derived from `statuscode`: MISSING_FIELD, INVALID_FIELD, NOT_ALLOWED_VALUE, NOT_FOUND, CONFLICT, BUSINESS_RULE, INSUFFICIENT_BALANCE, RESERVED, AUTHENTICATION_FAILED, INTERNAL_ERROR; specific codes are used where meaningful (e.g. PAYMENT_ALREADY_USED, LOCKER_NOT_AVAILABLE, CREDIT_ADMIN_ONLY, INVALID_RESET_CODE, RATE_LIMITED)."},"errorfield":{"type":"string","description":"Request field implicated in the error, when applicable (empty otherwise)."},"retryable":{"type":"string","enum":["True","False"],"description":"Boolean serialized by the server as the string \"True\" or \"False\"."},"config":{"type":"object","properties":{"boxid":{"type":"string","description":"Identifiant numérique de la boîte."},"boxcode":{"type":"string","description":"Code de la boîte, par exemple `BOX001`."},"configversion":{"type":"string","description":"Horodatage de la dernière modification de configuration, au format `yyyyMMddHHmmss` ; vide si aucune valeur n'a été définie."},"heartbeatseconds":{"type":"string","description":"Intervalle de ping en secondes. La valeur par défaut est 300."},"configrefreshseconds":{"type":"string","description":"Fréquence de rafraîchissement de cette configuration par le kiosque, en secondes. La valeur par défaut est 900."},"paymentchannels":{"type":"string","description":"Canaux Paystack autorisés pour les paiements appless, tels que configurés pour la plateforme."},"brandname":{"type":"string","description":"Nom de marque à afficher, par exemple `Afribox`."},"cameraenabled":{"type":"string","enum":["True","False"],"description":"Indicateur d'activation de la caméra. Le serveur le maintient à `False` tant que la caméra n'est pas installée et configurée pour cette boîte."},"cameraip":{"type":"string","description":"Adresse IP de la caméra. Vide tant qu'elle n'est pas configurée."},"cameraport":{"type":"string","description":"Port HTTP de la caméra. La valeur par défaut est 80."},"camerausername":{"type":"string","description":"Nom d'utilisateur de la caméra. La valeur par défaut est `admin`."},"camerapassword":{"type":"string","description":"Mot de passe de la caméra. Renvoyé uniquement au kiosque lié ; ne journalisez jamais la réponse."},"camerasnapshotchannel":{"type":"string","description":"Canal d'instantané de la caméra. La valeur par défaut est 101."}},"description":"Configuration propre à la boîte, renvoyée au kiosque lié.","title":"KioskConfigData"}},"description":"Configuration de la boîte pour le kiosque lié.","title":"KioskConfigResponse"},"example":{"statuscode":"00","statusmessage":"Successful","config":{"boxid":"1","boxcode":"BOX001","configversion":"20261211143000","heartbeatseconds":"300","configrefreshseconds":"900","paymentchannels":"card,bank,ussd","brandname":"Afribox","cameraenabled":"False","cameraip":"","cameraport":"80","camerausername":"admin","camerapassword":"","camerasnapshotchannel":"101"}}}}},"404":{"description":"Unknown path — returns the JSON envelope with `statuscode` `99`, not an HTML page."},"500":{"description":"Unexpected server error — returns the JSON envelope with `statuscode` `99`, not an ASP.NET page."}}}
+>
+  
+</StatusCodes>
+
+
+      

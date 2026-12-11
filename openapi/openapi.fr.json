@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Afribox API",
-    "version": "2.1.26",
+    "version": "2.1.27",
     "description": "API du backend Afribox (SmartParcel). Tous les points d'accès acceptent du JSON en POST (sauf indication contraire). L'authentification se fait via un `apikey` dans le corps de la requête : une clé d'application, une clé publique d'entreprise ou une clé secrète d'entreprise. Le statut HTTP est toujours 200 ; le résultat est indiqué dans le corps via `statuscode` (`00` = succès) et `statusmessage`. `parceldetailid` est l'identifiant unique de détail du colis : il n'est jamais attribué à deux colis et n'est jamais réutilisé."
   },
   "servers": [
@@ -4384,6 +4384,65 @@
         }
       }
     },
+    "/kiosk/config/": {
+      "post": {
+        "operationId": "post_kiosk_config",
+        "summary": "Obtenir la configuration de la boîte du kiosque",
+        "tags": [
+          "kiosk"
+        ],
+        "description": "Renvoie la configuration de la boîte liée à la clé d'application appelante : identité de la boîte, intervalles de battement de cœur et de rafraîchissement, canaux de paiement, nom de marque et réglages caméra propres à la boîte. La clé doit être **liée à une boîte** ; une clé réseau renvoie `12` et une clé invalide `98`. Le mot de passe caméra n'est renvoyé qu'au kiosque lié. Les réglages caméra ne s'appliquent que si `cameraenabled` vaut `\"True\"` ; il reste `\"False\"` tant que la caméra n'est pas installée et configurée pour cette boîte. Ne journalisez pas la réponse : elle peut contenir le mot de passe caméra.",
+        "x-auth": "app_key",
+        "x-readonly": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enveloppe de résultat (statuscode/statusmessage). Un `statuscode` différent de `00` indique une erreur.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskConfigResponse"
+                },
+                "example": {
+                  "statuscode": "00",
+                  "statusmessage": "Successful",
+                  "config": {
+                    "boxid": "1",
+                    "boxcode": "BOX001",
+                    "configversion": "20261211143000",
+                    "heartbeatseconds": "300",
+                    "configrefreshseconds": "900",
+                    "paymentchannels": "card,bank,ussd",
+                    "brandname": "Afribox",
+                    "cameraenabled": "False",
+                    "cameraip": "",
+                    "cameraport": "80",
+                    "camerausername": "admin",
+                    "camerapassword": "",
+                    "camerasnapshotchannel": "101"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown path — returns the JSON envelope with `statuscode` `99`, not an HTML page."
+          },
+          "500": {
+            "description": "Unexpected server error — returns the JSON envelope with `statuscode` `99`, not an ASP.NET page."
+          }
+        }
+      }
+    },
     "/kiosk/parcel/appless/reserve/": {
       "post": {
         "operationId": "post_kiosk_parcel_appless_reserve",
@@ -4648,6 +4707,71 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BoxPingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown path — returns the JSON envelope with `statuscode` `99`, not an HTML page."
+          },
+          "500": {
+            "description": "Unexpected server error — returns the JSON envelope with `statuscode` `99`, not an ASP.NET page."
+          }
+        }
+      }
+    },
+    "/kiosk/provision/": {
+      "post": {
+        "operationId": "post_kiosk_provision",
+        "summary": "Provisionner un kiosque avec un code à usage unique",
+        "tags": [
+          "kiosk"
+        ],
+        "description": "Échange un code de provisionnement à usage unique contre une nouvelle clé d'application propre à la boîte. Un Super Administrateur génère le code dans la console, sous **Box provisioning** ; il expire après **24 heures** et ne peut servir **qu'une fois**. Le point d'accès renouvelle la clé kiosque active de la boîte, renvoie la nouvelle clé **une seule fois** et invalide immédiatement l'ancienne. Stockez la clé reçue sur l'appareil ; elle n'est plus jamais affichée. Si l'appareil ne reçoit pas la réponse, générez un nouveau code et réessayez. Aucun `apikey` n'est envoyé : le code à usage unique est l'authentification. Un code faux, expiré ou déjà utilisé renvoie `07` ; une boîte sans application kiosque active renvoie `12`.",
+        "x-auth": "none",
+        "x-readonly": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "boxcode": {
+                    "type": "string",
+                    "description": "Box code, for example `BOX001`."
+                  },
+                  "provisioningcode": {
+                    "type": "string",
+                    "description": "One-time code generated in the console. Case-insensitive; 16 characters."
+                  }
+                },
+                "required": [
+                  "boxcode",
+                  "provisioningcode"
+                ]
+              },
+              "example": {
+                "boxcode": "BOX001",
+                "provisioningcode": "A1B2C3D4E5F60718"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enveloppe de résultat (statuscode/statusmessage). Un `statuscode` différent de `00` indique une erreur.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskProvisionResponse"
+                },
+                "example": {
+                  "statuscode": "00",
+                  "statusmessage": "Successful",
+                  "apikey": "<new per-box key, shown once>",
+                  "boxid": "1",
+                  "boxcode": "BOX001"
                 }
               }
             }
@@ -5065,7 +5189,7 @@
         "tags": [
           "track"
         ],
-        "description": "Suivi public pour l'application web et le site AfriBox. Requiert la `reference` du colis **et** les quatre derniers chiffres du téléphone du destinataire (`phone4`). Une mauvaise référence et un mauvais numéro renvoient tous deux `07` (le point d'accès ne confirme jamais qu'une référence existe). Ne renvoie que le statut actuel et son historique (statut + date) — noms, adresses, téléphones, numéros de casier et codes d'ouverture ne sont jamais renvoyés. Limité en débit ; ne pas utiliser pour énumérer des références.",
+        "description": "Suivi public pour l'application web et le site AfriBox. Requiert la `reference` du colis **et** les quatre derniers chiffres du téléphone du destinataire (`phone4`). Une mauvaise référence et un mauvais numéro renvoient tous deux `07` (le point d'accès ne confirme jamais qu'une référence existe). Renvoie le statut actuel et son historique daté, ainsi que des informations non sensibles : référence, nom et ville de la consigne, taille, type de demande et date limite de retrait (48 h) le cas échéant. Noms, adresses, téléphones, numéros de casier et codes d'ouverture ne sont jamais renvoyés. Limité en débit ; ne pas utiliser pour énumérer des références.",
         "x-auth": "app_key",
         "x-readonly": true,
         "requestBody": {
@@ -5089,20 +5213,28 @@
                 "example": {
                   "statuscode": "00",
                   "statusmessage": "Successful",
+                  "reference": "4084708791",
                   "status": "In locker",
                   "parcelstatusid": "2",
+                  "boxname": "Cap Sud",
+                  "cityname": "Marcory",
+                  "sizename": "M",
+                  "parcelrequesttypeid": "3",
+                  "parcelrequesttype": "Customer to Customer",
+                  "pickupdeadline": "11/30/2026 3:41:00 PM",
+                  "pickupdeadlineiso": "2026-11-30T15:41:00Z",
                   "timeline": [
                     {
                       "parcelstatusid": "1",
                       "status": "Awaiting drop-off",
-                      "datecreated": "11/5/2026 9:15:00 AM",
-                      "datecreatediso": "2026-11-05T08:15:00Z"
+                      "datecreated": "11/28/2026 9:14:00 AM",
+                      "datecreatediso": "2026-11-28T09:14:00Z"
                     },
                     {
                       "parcelstatusid": "2",
                       "status": "In locker",
-                      "datecreated": "11/5/2026 1:40:00 PM",
-                      "datecreatediso": "2026-11-05T12:40:00Z"
+                      "datecreated": "11/28/2026 3:40:00 PM",
+                      "datecreatediso": "2026-11-28T15:40:00Z"
                     }
                   ]
                 }
@@ -5273,6 +5405,39 @@
               "8"
             ],
             "description": "1 New parcel request; 2 Dropped parcel in locker; 3 Enroute to recipient; 4 Recipient collected parcel from locker; 5 Cancelled; 6 Archived; 7 Dispatch collected parcel from locker; 8 Reservation expired (awaiting drop-off past the deadline; locker released, fee forfeited). See /core/parcelstatuses/list/."
+          },
+          "reference": {
+            "type": "string",
+            "description": "Référence du colis."
+          },
+          "boxname": {
+            "type": "string",
+            "description": "Nom de la consigne."
+          },
+          "cityname": {
+            "type": "string",
+            "description": "Ville de la consigne."
+          },
+          "sizename": {
+            "type": "string",
+            "description": "Taille du colis."
+          },
+          "parcelrequesttypeid": {
+            "type": "string",
+            "description": "Type de demande du colis."
+          },
+          "parcelrequesttype": {
+            "type": "string",
+            "description": "Libellé du type de demande."
+          },
+          "pickupdeadline": {
+            "type": "string",
+            "pattern": "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4} [0-9]{1,2}:[0-9]{2}:[0-9]{2} (AM|PM)$",
+            "description": "Date limite de retrait (48 h après le dépôt) pour les colis à retirer."
+          },
+          "pickupdeadlineiso": {
+            "type": "string",
+            "description": "Date limite de retrait au format ISO 8601 UTC."
           },
           "timeline": {
             "type": "array",
@@ -6456,6 +6621,86 @@
           "apikey"
         ]
       },
+      "KioskProvisionResponse": {
+        "type": "object",
+        "properties": {
+          "statuscode": {
+            "type": "string",
+            "enum": [
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "10",
+              "11",
+              "12",
+              "429",
+              "98",
+              "99"
+            ],
+            "description": "Result code: 00 success; 01 no post data; 02 invalid post data (JSON parse error); 03 null post data; 04 missing required field; 05 invalid field value; 06 value not in the allowed set; 07 not found; 08 conflict; 09 business-rule refusal (not retryable unless `retryable` is `True`); 10 insufficient balance; 11 reserved; 12 forbidden (role not allowed); 429 rate limited (per-key quota); 98 authentication failed; 99 unexpected server error (retryable). See `errorcode` for a stable identifier and `retryable`."
+          },
+          "statusmessage": {
+            "type": "string"
+          },
+          "errorcode": {
+            "type": "string",
+            "description": "Stable, language-invariant error identifier (empty on success). Derived from `statuscode`: MISSING_FIELD, INVALID_FIELD, NOT_ALLOWED_VALUE, NOT_FOUND, CONFLICT, BUSINESS_RULE, INSUFFICIENT_BALANCE, RESERVED, AUTHENTICATION_FAILED, INTERNAL_ERROR; specific codes are used where meaningful (e.g. PAYMENT_ALREADY_USED, LOCKER_NOT_AVAILABLE, CREDIT_ADMIN_ONLY, INVALID_RESET_CODE, RATE_LIMITED)."
+          },
+          "errorfield": {
+            "type": "string",
+            "description": "Request field implicated in the error, when applicable (empty otherwise)."
+          },
+          "retryable": {
+            "type": "string",
+            "enum": [
+              "True",
+              "False"
+            ],
+            "description": "Boolean serialized by the server as the string \"True\" or \"False\"."
+          },
+          "apikey": {
+            "type": "string",
+            "description": "Nouvelle clé d'application propre à la boîte. Stockez-la sur l'appareil ; elle n'est plus jamais affichée. Ne la journalisez pas."
+          },
+          "boxid": {
+            "type": "string",
+            "description": "Identifiant numérique de la boîte."
+          },
+          "boxcode": {
+            "type": "string",
+            "description": "Code de la boîte, par exemple `BOX001`."
+          }
+        },
+        "required": [
+          "apikey"
+        ],
+        "description": "Résultat du provisionnement. La nouvelle clé n'est renvoyée qu'une seule fois."
+      },
+      "KioskProvision": {
+        "type": "object",
+        "properties": {
+          "boxcode": {
+            "type": "string",
+            "description": "Code de la boîte, par exemple `BOX001`."
+          },
+          "provisioningcode": {
+            "type": "string",
+            "description": "Code à usage unique généré dans la console. Insensible à la casse ; 16 caractères."
+          }
+        },
+        "required": [
+          "boxcode",
+          "provisioningcode"
+        ],
+        "description": "Requête de provisionnement du kiosque. Le code à usage unique est l'authentification ; aucun `apikey` n'est envoyé."
+      },
       "BoxPingResponse": {
         "type": "object",
         "properties": {
@@ -7222,6 +7467,131 @@
           "recipientphone",
           "paymentreference"
         ]
+      },
+      "KioskConfigResponse": {
+        "type": "object",
+        "properties": {
+          "statuscode": {
+            "type": "string",
+            "enum": [
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "10",
+              "11",
+              "12",
+              "429",
+              "98",
+              "99"
+            ],
+            "description": "Result code: 00 success; 01 no post data; 02 invalid post data (JSON parse error); 03 null post data; 04 missing required field; 05 invalid field value; 06 value not in the allowed set; 07 not found; 08 conflict; 09 business-rule refusal (not retryable unless `retryable` is `True`); 10 insufficient balance; 11 reserved; 12 forbidden (role not allowed); 429 rate limited (per-key quota); 98 authentication failed; 99 unexpected server error (retryable). See `errorcode` for a stable identifier and `retryable`."
+          },
+          "statusmessage": {
+            "type": "string"
+          },
+          "errorcode": {
+            "type": "string",
+            "description": "Stable, language-invariant error identifier (empty on success). Derived from `statuscode`: MISSING_FIELD, INVALID_FIELD, NOT_ALLOWED_VALUE, NOT_FOUND, CONFLICT, BUSINESS_RULE, INSUFFICIENT_BALANCE, RESERVED, AUTHENTICATION_FAILED, INTERNAL_ERROR; specific codes are used where meaningful (e.g. PAYMENT_ALREADY_USED, LOCKER_NOT_AVAILABLE, CREDIT_ADMIN_ONLY, INVALID_RESET_CODE, RATE_LIMITED)."
+          },
+          "errorfield": {
+            "type": "string",
+            "description": "Request field implicated in the error, when applicable (empty otherwise)."
+          },
+          "retryable": {
+            "type": "string",
+            "enum": [
+              "True",
+              "False"
+            ],
+            "description": "Boolean serialized by the server as the string \"True\" or \"False\"."
+          },
+          "config": {
+            "$ref": "#/components/schemas/KioskConfigData"
+          }
+        },
+        "description": "Configuration de la boîte pour le kiosque lié."
+      },
+      "KioskConfigData": {
+        "type": "object",
+        "properties": {
+          "boxid": {
+            "type": "string",
+            "description": "Identifiant numérique de la boîte."
+          },
+          "boxcode": {
+            "type": "string",
+            "description": "Code de la boîte, par exemple `BOX001`."
+          },
+          "configversion": {
+            "type": "string",
+            "description": "Horodatage de la dernière modification de configuration, au format `yyyyMMddHHmmss` ; vide si aucune valeur n'a été définie."
+          },
+          "heartbeatseconds": {
+            "type": "string",
+            "description": "Intervalle de ping en secondes. La valeur par défaut est 300."
+          },
+          "configrefreshseconds": {
+            "type": "string",
+            "description": "Fréquence de rafraîchissement de cette configuration par le kiosque, en secondes. La valeur par défaut est 900."
+          },
+          "paymentchannels": {
+            "type": "string",
+            "description": "Canaux Paystack autorisés pour les paiements appless, tels que configurés pour la plateforme."
+          },
+          "brandname": {
+            "type": "string",
+            "description": "Nom de marque à afficher, par exemple `Afribox`."
+          },
+          "cameraenabled": {
+            "type": "string",
+            "enum": [
+              "True",
+              "False"
+            ],
+            "description": "Indicateur d'activation de la caméra. Le serveur le maintient à `False` tant que la caméra n'est pas installée et configurée pour cette boîte."
+          },
+          "cameraip": {
+            "type": "string",
+            "description": "Adresse IP de la caméra. Vide tant qu'elle n'est pas configurée."
+          },
+          "cameraport": {
+            "type": "string",
+            "description": "Port HTTP de la caméra. La valeur par défaut est 80."
+          },
+          "camerausername": {
+            "type": "string",
+            "description": "Nom d'utilisateur de la caméra. La valeur par défaut est `admin`."
+          },
+          "camerapassword": {
+            "type": "string",
+            "description": "Mot de passe de la caméra. Renvoyé uniquement au kiosque lié ; ne journalisez jamais la réponse."
+          },
+          "camerasnapshotchannel": {
+            "type": "string",
+            "description": "Canal d'instantané de la caméra. La valeur par défaut est 101."
+          }
+        },
+        "description": "Configuration propre à la boîte, renvoyée au kiosque lié."
+      },
+      "KioskConfig": {
+        "type": "object",
+        "properties": {
+          "apikey": {
+            "type": "string",
+            "description": "Clé d'application kiosque liée à une boîte. Une clé réseau renvoie `12`."
+          }
+        },
+        "required": [
+          "apikey"
+        ],
+        "description": "Requête de configuration du kiosque. La clé d'application doit être liée à une boîte."
       },
       "CustomerSupportResponse": {
         "type": "object",
